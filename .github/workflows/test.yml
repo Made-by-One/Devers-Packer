@@ -12,3 +12,7 @@ jobs:
           python-version: '3.12'
       - run: python -m compileall -q packer.py dvp.py
       - run: python -m unittest discover -s tests
+      - run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3
+          python -m pip install -r requirements.txt
+          QT_QPA_PLATFORM=offscreen python -c "from packer import QApplication, PackerWindow, L; app = QApplication([]); L.set_language('ru'); window = PackerWindow(); assert window.game_id.text() == ''; window.close()"

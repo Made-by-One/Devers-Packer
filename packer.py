@@ -1,7 +1,9 @@
+import subprocess
 import sys
 import os
 import json
 from dvp import build
+from devers_palette import BACKGROUND, SURFACE, MUTED, TEXT
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QLabel, QPushButton, QFrame,
                              QFileDialog, QLineEdit, QFormLayout, QMessageBox,
@@ -526,9 +528,10 @@ class PackerWindow(QMainWindow):
 
     def apply_styles(self):
         self.setStyleSheet("""
-            QMainWindow { background-color: #000000; }
+            QMainWindow, QScrollArea, QWidget#PackerContent { background-color: @background; }
+            QCheckBox { color: @text; }
             QLabel#Title { color: #FFFFFF; font-size: 32px; font-weight: 900; letter-spacing: -1px; }
-            QLabel#Sub { color: #666666; font-size: 13px; }
+            QLabel#Sub { color: @muted; font-size: 13px; }
             QLabel { color: #CCCCCC; font-size: 13px; }
             QLabel#SectionTitle { color: #FFFFFF; font-size: 12px; font-weight: bold; letter-spacing: 1px; }
             QLabel#Hint { color: #555555; font-size: 11px; }
@@ -547,11 +550,13 @@ class PackerWindow(QMainWindow):
             QPushButton#Secondary:hover { background-color: #333333; }
             QProgressBar { background-color: #1A1A1A; border: 1px solid #333333; border-radius: 8px; text-align: center; color: #FFFFFF; height: 22px; font-size: 11px; }
             QProgressBar::chunk { background-color: #FFFFFF; border-radius: 7px; }
-            QFrame#CoverBox { background-color: #0D0D0D; border: 1px solid #1A1A1A; border-radius: 10px; }
-        """)
+            QFrame#CoverBox { background-color: @surface; border: 1px solid #1A1A1A; border-radius: 10px; }
+        """.replace("@background", BACKGROUND).replace("@text", TEXT)
+           .replace("@surface", SURFACE).replace("@muted", MUTED))
 
     def init_ui(self):
         central = QWidget()
+        central.setObjectName("PackerContent")
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(central)
@@ -813,6 +818,7 @@ class PackerWindow(QMainWindow):
             if r == QMessageBox.StandardButton.No:
                 return
 
+        self.lang_combo.setEnabled(False)
         self.pack_btn.setEnabled(False)
         self.pack_btn.setText(L.t("pack.button_busy"))
         self.progress.setValue(0)
@@ -829,7 +835,14 @@ class PackerWindow(QMainWindow):
         self.pack_worker.finished_pack.connect(self.on_done)
         self.pack_worker.start()
 
+    def closeEvent(self, event):
+        if self.pack_worker and self.pack_worker.isRunning():
+            event.ignore()
+            return
+        super().closeEvent(event)
+
     def on_done(self, path, ok, err):
+        self.lang_combo.setEnabled(True)
         self.pack_btn.setEnabled(True)
         self.pack_btn.setText(L.t("pack.button"))
 
