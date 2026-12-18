@@ -3,7 +3,7 @@
 A lightweight packer that turns any game folder into a single `.dvp` archive — ready to be run by [Devers Launcher](https://github.com/Made-by-One/Devers-Launcher).
 
 ![Platform](https://img.shields.io/badge/platform-Windows-white)
-[![Release](https://img.shields.io/badge/release-v1.1-white)](https://github.com/Made-by-One/Devers-Packer/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.0-white)](https://github.com/Made-by-One/Devers-Packer/releases)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![Made by](https://img.shields.io/badge/Made%20by%20One%20Studio-black)](https://made-by-one.github.io/)
 

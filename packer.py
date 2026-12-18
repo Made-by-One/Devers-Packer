@@ -19,8 +19,9 @@ COVER_WIDTH = 240
 COVER_HEIGHT = 175
 COVER_RATIO = COVER_WIDTH / COVER_HEIGHT
 CONFIG_PATH = "packer_config.json"
-LOCALIZATION_DIR = "localization"
-APP_ICON = "app.ico"
+APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+LOCALIZATION_DIR = os.path.join(APP_DIR, "localization")
+APP_ICON = os.path.join(APP_DIR, "app.ico")
 
 DEFAULT_CONFIG = {"last_source_dir": "", "last_cover_dir": "", "language": "en"}
 
@@ -886,4 +887,6 @@ if __name__ == "__main__":
 
     w = PackerWindow()
     w.show()
+    if "--smoke-test" in sys.argv:
+        QTimer.singleShot(500, app.quit)
     sys.exit(app.exec())
