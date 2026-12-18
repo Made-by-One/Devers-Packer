@@ -3,7 +3,7 @@
 A lightweight packer that turns any game folder into a single `.dvp` archive — ready to be run by [Devers Launcher](https://github.com/Made-by-One/Devers-Launcher).
 
 ![Platform](https://img.shields.io/badge/platform-Windows-white)
-[![Release](https://img.shields.io/badge/release-v1.1-white)](https://github.com/Made-by-One/Devers-Packer/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.0-white)](https://github.com/Made-by-One/Devers-Packer/releases)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![Made by](https://img.shields.io/badge/Made%20by%20One%20Studio-black)](https://made-by-one.github.io/)
 
@@ -89,3 +89,20 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 Made with ✦ by **Made by One Studio**
+
+## DVP 2 · development branch
+
+Enter a stable lowercase game ID (for example `mbo-demo`) and a game version.
+Enable Workmods only when the game supports the integration. A standalone
+game can leave both metadata fields blank. Old readers still see the same
+name, executable and legacy version. Reserve root `manifest.json` for DVP.
+
+Build without Qt from a terminal:
+
+```sh
+python dvp.py ./demo ./out/demo.dvp --name Demo --exe Demo.exe --game-id mbo-demo --game-version 0.1.0 --workmods
+python -m unittest discover -s tests
+```
+
+[Launcher](https://github.com/Made-by-One/Devers-Launcher) reads the metadata.
+The ID must match the game registered in [Workmods](https://github.com/Made-by-One/Devers-Workmods).

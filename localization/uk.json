@@ -1,4 +1,8 @@
 {
+    "field.game_id": "ID гри (необов’язково):",
+    "field.game_version": "Версія гри:",
+    "settings.language": "Мова:",
+    "app.byline": "Made by One Studio",
     "_name": "Українська",
     "_code": "uk",
 
