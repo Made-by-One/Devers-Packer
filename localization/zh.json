@@ -1,4 +1,8 @@
 {
+    "field.game_id": "游戏 ID（可选）:",
+    "field.game_version": "游戏版本:",
+    "settings.language": "语言:",
+    "app.byline": "Made by One Studio",
     "_name": "简体中文",
     "_code": "zh",
 

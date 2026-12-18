@@ -1,4 +1,8 @@
 {
+    "field.game_id": "ID du jeu (facultatif):",
+    "field.game_version": "Version du jeu:",
+    "settings.language": "Langue:",
+    "app.byline": "Made by One Studio",
     "_name": "Français",
     "_code": "fr",
 

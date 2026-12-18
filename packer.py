@@ -1,12 +1,11 @@
 import sys
 import os
 import json
-import time
-import zipfile
+from dvp import build
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QLabel, QPushButton, QFrame,
                              QFileDialog, QLineEdit, QFormLayout, QMessageBox,
-                             QProgressBar, QDialog, QCheckBox,
+                             QProgressBar, QScrollArea, QDialog, QCheckBox,
                              QComboBox, QGraphicsView, QGraphicsScene,
                              QGraphicsPixmapItem, QGraphicsRectItem)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize, QRectF, QPointF, QTimer
@@ -37,6 +36,8 @@ EN_DEFAULT = {
 
     "field.source": "Game folder:",
     "field.source_placeholder": "Game folder...",
+    "field.game_id": "Game ID (optional):",
+    "field.game_version": "Game version:",
     "field.name": "Name:",
     "field.name_placeholder": "Game name",
     "field.exe": "Executable:",
@@ -485,52 +486,24 @@ class PackWorker(QThread):
     status = pyqtSignal(str)
     finished_pack = pyqtSignal(str, bool, str)
 
-    def __init__(self, source_dir, output_path, game_name, game_exe, cover_path):
+    def __init__(self, source_dir, output_path, game_name, game_exe, cover_path, identity):
         super().__init__()
         self.source_dir = source_dir
         self.output_path = output_path
         self.game_name = game_name
         self.game_exe = game_exe
         self.cover_path = cover_path
+        self.identity = identity
 
     def run(self):
         try:
             self.status.emit(L.t("progress.scanning"))
-            all_files = []
-            for root, dirs, files in os.walk(self.source_dir):
-                for file in files:
-                    full = os.path.join(root, file)
-                    rel = os.path.relpath(full, self.source_dir)
-                    all_files.append((full, rel))
+            def update(done, total):
+                self.progress.emit(int(done * 100 / total))
+                self.status.emit(L.t("progress.packing", done=done, total=total))
 
-            total_size = sum(os.path.getsize(f[0]) for f in all_files)
-            total_files = len(all_files)
-
-            manifest = {
-                "name": self.game_name,
-                "exe": self.game_exe,
-                "version": "1.0",
-                "created": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "files_count": total_files,
-                "total_size": total_size
-            }
-
-            if self.cover_path and os.path.exists(self.cover_path):
-                with open(self.cover_path, "rb") as cf:
-                    manifest["cover_data"] = cf.read().hex()
-                manifest["cover_ext"] = ".png"
-
-            with zipfile.ZipFile(self.output_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-                zf.writestr("manifest.json", json.dumps(manifest, indent=2))
-                processed = 0
-                for full, rel in all_files:
-                    zf.write(full, rel)
-                    processed += 1
-                    if processed % max(1, total_files // 100) == 0:
-                        self.progress.emit(int((processed / total_files) * 100))
-                        self.status.emit(L.t("progress.packing", done=processed, total=total_files))
-
-            self.progress.emit(100)
+            build(self.source_dir, self.output_path, self.game_name, self.game_exe,
+                  self.cover_path, **self.identity, progress=update)
             self.finished_pack.emit(self.output_path, True, "")
         except Exception as e:
             self.finished_pack.emit("", False, str(e))
@@ -541,7 +514,7 @@ class PackerWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(L.t("app.title"))
         self.setWindowIcon(QApplication.windowIcon())
-        self.setFixedSize(720, 950)
+        self.resize(760, 850)
 
         self.source_dir = ""
         self.cover_path = ""
@@ -579,7 +552,10 @@ class PackerWindow(QMainWindow):
 
     def init_ui(self):
         central = QWidget()
-        self.setCentralWidget(central)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(central)
+        self.setCentralWidget(scroll)
         layout = QVBoxLayout(central)
         layout.setContentsMargins(50, 35, 50, 35)
         layout.setSpacing(15)
@@ -640,6 +616,14 @@ class PackerWindow(QMainWindow):
         self.exe_combo.lineEdit().setPlaceholderText(L.t("field.exe_placeholder"))
         form.addRow(L.t("field.exe"), self.exe_combo)
 
+        self.game_id = QLineEdit()
+        self.game_id.setPlaceholderText("mbo-demo")
+        self.game_version = QLineEdit()
+        self.game_version.setPlaceholderText("1.0.0")
+        self.workmods = QCheckBox("Devers Workmods")
+        form.addRow(L.t("field.game_id"), self.game_id)
+        form.addRow(L.t("field.game_version"), self.game_version)
+        form.addRow("", self.workmods)
         layout.addLayout(form)
         layout.addSpacing(10)
 
@@ -738,6 +722,10 @@ class PackerWindow(QMainWindow):
         d = QFileDialog.getExistingDirectory(self, L.t("field.source"),
                                              self.config.get("last_source_dir", ""))
         if d:
+            if d != self.source_dir:
+                self.workmods.setChecked(False)
+                self.game_id.clear()
+                self.game_version.clear()
             self.source_dir = d
             self.source_input.setText(d)
             self.config["last_source_dir"] = d
@@ -815,18 +803,6 @@ class PackerWindow(QMainWindow):
             QMessageBox.warning(self, L.t("dialog.missing_fields_title"), L.t("field.exe"))
             return
 
-        exe_found = False
-        for root, _, files in os.walk(self.source_dir):
-            for f in files:
-                if f.lower() == exe_name.lower():
-                    exe_found = True; break
-            if exe_found: break
-        if not exe_found:
-            r = QMessageBox.question(self, L.t("dialog.missing_exe_title"),
-                                     L.t("dialog.missing_exe_msg", exe=exe_name))
-            if r != QMessageBox.StandardButton.Yes:
-                return
-
         os.makedirs("output", exist_ok=True)
         safe = "".join(c for c in self.name_input.text() if c.isalnum() or c in "._- ")
         out_path = os.path.join("output", safe + PACK_EXTENSION)
@@ -844,7 +820,9 @@ class PackerWindow(QMainWindow):
         self.pack_worker = PackWorker(
             self.source_dir, out_path,
             self.name_input.text().strip(),
-            exe_name, self.cover_path
+            exe_name, self.cover_path,
+            dict(game_id=self.game_id.text().strip(), game_version=self.game_version.text().strip(),
+                 workmods=self.workmods.isChecked())
         )
         self.pack_worker.progress.connect(self.progress.setValue)
         self.pack_worker.status.connect(self.status.setText)

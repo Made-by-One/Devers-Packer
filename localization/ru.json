@@ -1,4 +1,8 @@
 {
+    "field.game_id": "ID игры (необязательно):",
+    "field.game_version": "Версия игры:",
+    "settings.language": "Язык:",
+    "app.byline": "Made by One Studio",
     "_name": "Русский",
     "_code": "ru",
 

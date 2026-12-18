@@ -89,3 +89,20 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 Made with ✦ by **Made by One Studio**
+
+## DVP 2 · development branch
+
+Enter a stable lowercase game ID (for example `mbo-demo`) and a game version.
+Enable Workmods only when the game supports the integration. A standalone
+game can leave both metadata fields blank. Old readers still see the same
+name, executable and legacy version. Reserve root `manifest.json` for DVP.
+
+Build without Qt from a terminal:
+
+```sh
+python dvp.py ./demo ./out/demo.dvp --name Demo --exe Demo.exe --game-id mbo-demo --game-version 0.1.0 --workmods
+python -m unittest discover -s tests
+```
+
+[Launcher](https://github.com/Made-by-One/Devers-Launcher) reads the metadata.
+The ID must match the game registered in [Workmods](https://github.com/Made-by-One/Devers-Workmods).

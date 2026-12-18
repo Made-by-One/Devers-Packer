@@ -1,4 +1,6 @@
 {
+    "field.game_id": "Game ID (optional):",
+    "field.game_version": "Game version:",
     "_name": "English",
     "_code": "en",
     "app.title": "Devers Packer",
