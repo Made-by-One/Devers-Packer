@@ -1,108 +1,43 @@
-# ✦ Devers Packer
-![Devers](https://github.com/Made-by-One/Made-by-One.github.io/blob/main/data/Devers.png)
-A lightweight packer that turns any game folder into a single `.dvp` archive — ready to be run by [Devers Launcher](https://github.com/Made-by-One/Devers-Launcher).
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Made-by-One/Made-by-One.github.io/main/data/Devers.png" alt="Devers" width="100">
+</p>
 
-![Platform](https://img.shields.io/badge/platform-Windows-white)
-[![Release](https://img.shields.io/badge/release-v2.0.0-white)](https://github.com/Made-by-One/Devers-Packer/releases)
-[![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-[![Made by](https://img.shields.io/badge/Made%20by%20One%20Studio-black)](https://made-by-one.github.io/)
+# Devers Packer
 
----
+**English** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [简体中文](README.zh.md)
 
-## 🚀 Quick start
+Package a Windows game into a portable DVP archive for Devers Launcher.
 
-1. Download **Devers Packer** from [Releases](https://github.com/Made-by-One/Devers-Packer/releases).
-2. Run `Devers Packer.exe`.
-3. Pick the game folder — name and `.exe` are filled in automatically.
-4. (Optional) Pick a cover — the crop editor will open, drag the handles, apply.
-5. Press **PACK INTO .DVP** — the file appears in `output/`.
-6. Drop the `.dvp` into [Devers Launcher](https://github.com/Made-by-One/Devers-Launcher)'s `games/` folder.
+Windows · [Download](https://github.com/Made-by-One/Devers-Packer/releases/latest) · [Open website](https://made-by-one.github.io/)
 
----
+## Features
 
-## 📂 Output format
+- Game files, cover and manifest in one archive.
+- DVP 2 adds an optional game ID, game version and Workmods support.
+- Existing DVP readers can still read the legacy metadata.
 
-A `.dvp` is a ZIP archive containing:
+## Download and get started
 
-```
-manifest.json      ← name, exe, version, created, size, cover (hex)
-<original files>   ← all game files, relative paths preserved
-```
+1. Download the Windows archive and extract all files.
+2. Open Devers Packer, select the game folder, executable and optional cover.
+3. For a mod-compatible game, enter its stable game ID and version, enable Workmods, then pack and import the DVP in Launcher.
 
-Manifest example:
+Keep the same game ID in Workmods and the game SDK. Packaging alone does not add mod support.
 
-```json
-{
-  "name": "Astrophobia",
-  "exe": "Astrophobia.exe",
-  "version": "1.0",
-  "created": "2026-09-17 22:06:07",
-  "files_count": 1284,
-  "total_size": 117849600,
-  "cover_data": "89504e470d0a1a0a...",
-  "cover_ext": ".png"
-}
-```
+## Documentation
+
+- [Technical guide](docs/technical-guide.md)
+- [Ecosystem specification](https://github.com/Made-by-One/Made-by-One.github.io/tree/main/spec)
+- [Technical reference (previous README)](docs/reference/README.md)
+
+## Devers ecosystem
+
+- [Devers Launcher](https://github.com/Made-by-One/Devers-Launcher/blob/main/README.md) — Game library
+- **Devers Packer** — Game packaging
+- [Devers Workmods](https://github.com/Made-by-One/Devers-Workmods/blob/main/README.md) — Mods and Unity SDK
+- [Devers Connect](https://github.com/Made-by-One/Devers-Connect/blob/main/README.md) — Android companion
+- [Made by One Studio](https://github.com/Made-by-One/Made-by-One.github.io/blob/main/README.md) — Studio website
 
 ---
 
-## 🧱 Two ways to use
-
-### Option 1 — Ready-to-use `.exe` (recommended)
-
-Download the latest `Devers Packer.exe` from [Releases](https://github.com/Made-by-One/Devers-Packer/releases) and run it. No Python installation required.
-
-### Option 2 — Run from source (Windows only)
-
-Requirements:
-- **Windows 10 / 11**
-- **Python 3.10+** — https://www.python.org/downloads/ (check "Add Python to PATH" during installation)
-
-Steps:
-
-```bat
-git clone https://github.com/Made-by-One/Devers-Packer.git
-cd Devers-Packer
-pip install -r requirements.txt
-python packer.py
-```
-
-### `requirements.txt`
-
-```
-PyQt6>=6.6.0
-```
-
-
----
-
-## 🔗 Related
-
-- [Devers Launcher](https://github.com/Made-by-One/Devers-Launcher) — runs `.dvp` files created by this packer
-
----
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE).
-
----
-
-Made with ✦ by **Made by One Studio**
-
-## DVP 2 · development branch
-
-Enter a stable lowercase game ID (for example `mbo-demo`) and a game version.
-Enable Workmods only when the game supports the integration. A standalone
-game can leave both metadata fields blank. Old readers still see the same
-name, executable and legacy version. Reserve root `manifest.json` for DVP.
-
-Build without Qt from a terminal:
-
-```sh
-python dvp.py ./demo ./out/demo.dvp --name Demo --exe Demo.exe --game-id mbo-demo --game-version 0.1.0 --workmods
-python -m unittest discover -s tests
-```
-
-[Launcher](https://github.com/Made-by-One/Devers-Launcher) reads the metadata.
-The ID must match the game registered in [Workmods](https://github.com/Made-by-One/Devers-Workmods).
+[Made by One Studio](https://made-by-one.github.io/) · [MIT License](LICENSE)
